@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade 9 Science — Diagnostic Test | Nadi Learning</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔬</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,200;9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #2B7A8E;
+      --primary-dark: #1E5F6F;
+      --primary-darker: #174B58;
+      --primary-light: #E6F2F5;
+      --primary-pale: #F0F7F9;
+      --bg: #F7F5F0;
+      --text: #1C2D33;
+      --text-muted: #6B7C84;
+      --text-faint: #9AABB3;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── Progress Bar ── */
+    .progress {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--primary-light);
+      z-index: 100;
+      transition: opacity 0.4s var(--ease);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 0 2px 2px 0;
+      transition: width 0.6s var(--ease-out), background 0.4s var(--ease);
+    }
+    body.welcome-active .progress { opacity: 0; }
+    body.on-dark .progress { background: rgba(255,255,255,0.15); }
+    body.on-dark .progress-fill { background: rgba(255,255,255,0.85); }
+
+    /* ── Indicator ── */
+    .indicator {
+      position: fixed;
+      top: 4px; left: 0; right: 0;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-faint);
+      letter-spacing: 0.02em;
+      z-index: 90;
+      pointer-events: none;
+      transition: opacity 0.3s var(--ease), color 0.4s var(--ease);
+    }
+    .indicator.hidden { opacity: 0; }
+    body.on-dark .indicator { color: rgba(255,255,255,0.5); }
+
+    /* ── Slides Container ── */
+    .slides {
+      position: fixed;
+      inset: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateX(40px);
+      transition: transform 0.5s var(--ease), opacity 0.5s var(--ease);
+      pointer-events: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      will-change: transform, opacity;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+      z-index: 1;
+    }
+    .slide.past {
+      opacity: 0;
+      transform: translateX(-40px);
+    }
+
+    /* ── Welcome Screen ── */
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 28px 110px;
+      background: var(--bg);
+    }
+    .welcome-logo {
+      width: 130px;
+      margin-bottom: 36px;
+      filter: drop-shadow(0 2px 8px rgba(43,122,142,0.12));
+    }
+    .welcome-title {
+      font-family: var(--font-display);
+      font-size: 42px;
+      font-weight: 500;
+      color: var(--primary-dark);
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+    .welcome-subtitle {
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+    .welcome-divider {
+      width: 48px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 2px;
+      margin-bottom: 28px;
+    }
+    .chapter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+    .pill {
+      padding: 6px 16px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .welcome-note {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 400px;
+    }
+
+    /* ── Chapter Intro ── */
+    .chapter-intro {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 28px 110px;
+      background: linear-gradient(145deg, var(--primary-darker) 0%, var(--primary) 100%);
+      color: white;
+      overflow: hidden;
+    }
+    .chapter-bg-num {
+      font-family: var(--font-display);
+      font-size: 220px;
+      font-weight: 200;
+      opacity: 0;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      line-height: 1;
+      color: white;
+      user-select: none;
+      transition: none;
+    }
+    .chapter-intro.active .chapter-bg-num {
+      animation: chapterNumIn 0.7s 0.15s var(--ease) forwards;
+    }
+    .chapter-intro-label {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      opacity: 0;
+      margin-bottom: 12px;
+    }
+    .chapter-intro.active .chapter-intro-label {
+      animation: fadeUpIn 0.5s 0.25s var(--ease) forwards;
+    }
+    .chapter-intro-title {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 500;
+      line-height: 1.2;
+      opacity: 0;
+      margin-bottom: 12px;
+    }
+    .chapter-intro.active .chapter-intro-title {
+      animation: fadeUpIn 0.5s 0.35s var(--ease) forwards;
+    }
+    .chapter-intro-desc {
+      font-size: 16px;
+      opacity: 0;
+      color: rgba(255,255,255,0.7);
+    }
+    .chapter-intro.active .chapter-intro-desc {
+      animation: fadeUpIn 0.5s 0.45s var(--ease) forwards;
+    }
+
+    @keyframes chapterNumIn {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+      to { opacity: 0.07; transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes fadeUpIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Question Slides ── */
+    .question {
+      background: var(--bg);
+    }
+    .q-content {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 60px 28px 110px;
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .q-chapter {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      padding: 5px 14px;
+      background: var(--primary-light);
+      border-radius: 12px;
+    }
+    .q-num {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-faint);
+    }
+    .q-title {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.25;
+      margin-bottom: 24px;
+    }
+    .q-image {
+      margin: 4px 0 28px;
+      text-align: center;
+    }
+    .q-image img {
+      max-width: 100%;
+      max-height: 320px;
+      border-radius: 12px;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+      background: white;
+      padding: 8px;
+    }
+    .q-body {
+      font-size: 17px;
+      line-height: 1.75;
+    }
+    .scenario {
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+    .part {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0 10px;
+      margin-bottom: 22px;
+    }
+    .part-label {
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.75;
+    }
+    .part p {
+      margin: 0;
+    }
+    .hint {
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+    .single-question {
+      color: var(--text);
+    }
+
+    /* ── End Screen ── */
+    .end-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 28px 110px;
+      background: var(--bg);
+    }
+    .end-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+    .end-badge svg {
+      width: 32px;
+      height: 32px;
+      stroke: var(--primary);
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .end-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 500;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+    .end-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 36px;
+      max-width: 360px;
+      line-height: 1.6;
+    }
+    .end-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .end-grid-group {
+      text-align: center;
+    }
+    .end-grid-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-faint);
+      margin-bottom: 8px;
+    }
+    .end-grid-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .end-grid-q {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: white;
+      color: var(--primary);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-out);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .end-grid-q:hover {
+      background: var(--primary);
+      color: white;
+      transform: scale(1.1);
+    }
+    .end-grid-q:active {
+      transform: scale(0.95);
+    }
+    .end-logo {
+      width: 80px;
+      margin-top: 32px;
+      opacity: 0.35;
+    }
+
+    /* ── Navigation ── */
+    .nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding: 16px 28px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+      background: linear-gradient(to bottom, transparent 0%, var(--bg) 45%);
+      transition: background 0.4s var(--ease);
+    }
+    body.on-dark .nav {
+      background: linear-gradient(to bottom, transparent 0%, var(--primary-darker) 45%);
+    }
+    .nav-btn {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px 30px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-out);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn:active { transform: scale(0.96); }
+
+    .nav-btn.primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 16px rgba(43,122,142,0.25);
+    }
+    .nav-btn.primary:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 6px 20px rgba(43,122,142,0.35);
+      transform: translateY(-1px);
+    }
+    .nav-btn.primary:active {
+      transform: translateY(0) scale(0.97);
+    }
+    body.on-dark .nav-btn.primary {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    body.on-dark .nav-btn.primary:hover {
+      background: #f0f0f0;
+    }
+
+    .nav-btn.secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1.5px solid #D0D5D8;
+    }
+    .nav-btn.secondary:hover {
+      background: white;
+      border-color: #B0B8BC;
+    }
+    body.on-dark .nav-btn.secondary {
+      color: rgba(255,255,255,0.7);
+      border-color: rgba(255,255,255,0.3);
+    }
+    body.on-dark .nav-btn.secondary:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.5);
+    }
+
+    .nav-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .nav.centered {
+      justify-content: center;
+    }
+    .nav.centered .nav-btn.hidden {
+      display: none;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .welcome-title { font-size: 32px; }
+      .welcome-subtitle { font-size: 17px; }
+      .chapter-intro-title { font-size: 32px; }
+      .chapter-bg-num { font-size: 160px; }
+      .q-content { padding: 52px 20px 110px; }
+      .q-title { font-size: 24px; }
+      .q-image img { max-height: 240px; }
+      .end-grid { gap: 16px; }
+      .end-grid-q { width: 34px; height: 34px; font-size: 12px; }
+      .nav-btn { padding: 12px 24px; font-size: 14px; }
+      .pill { font-size: 12px; padding: 5px 12px; }
+    }
+
+    @media (max-width: 380px) {
+      .welcome-title { font-size: 28px; }
+      .q-title { font-size: 22px; }
+      .chapter-intro-title { font-size: 28px; }
+      .chapter-bg-num { font-size: 120px; }
+    }
+
+    /* ── Accessibility ── */
+    @media (prefers-reduced-motion: reduce) {
+      .slide { transition: opacity 0.2s ease; transform: none !important; }
+      .slide.past { transform: none !important; }
+      .chapter-intro.active .chapter-bg-num,
+      .chapter-intro.active .chapter-intro-label,
+      .chapter-intro.active .chapter-intro-title,
+      .chapter-intro.active .chapter-intro-desc {
+        animation: none;
+        opacity: 1;
+      }
+      .chapter-bg-num { opacity: 0.07 !important; transform: translate(-50%, -50%) !important; }
+    }
+
+    .nav-btn:focus-visible, .end-grid-q:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 3px;
+    }
+
+    /* Scrollbar styling */
+    .slide::-webkit-scrollbar { width: 6px; }
+    .slide::-webkit-scrollbar-track { background: transparent; }
+    .slide::-webkit-scrollbar-thumb { background: #CDD3D6; border-radius: 3px; }
+    .slide::-webkit-scrollbar-thumb:hover { background: #B0B8BC; }
+  </style>
+</head>
+<body class="welcome-active">
+
+  <!-- Progress Bar -->
+  <div class="progress" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Indicator -->
+  <div class="indicator hidden" id="indicator"></div>
+
+  <!-- ═══════════════════ SLIDES ═══════════════════ -->
+  <main class="slides" id="slides">
+
+    <!-- ── Slide 0: Welcome ── -->
+    <div class="slide welcome active" data-type="welcome">
+      <img src="nadi-logo.png" alt="Nadi Learning" class="welcome-logo">
+      <h1 class="welcome-title">Grade 9 Science</h1>
+      <p class="welcome-subtitle">Conceptual Diagnostic Test</p>
+      <div class="welcome-divider"></div>
+      <div class="chapter-pills">
+        <span class="pill">Ch 7 &middot; Motion</span>
+        <span class="pill">Ch 8 &middot; Force</span>
+        <span class="pill">Ch 9 &middot; Gravitation</span>
+        <span class="pill">Ch 10 &middot; Energy</span>
+        <span class="pill">Ch 11 &middot; Sound</span>
+      </div>
+      <p class="welcome-note">15 questions across 5 chapters.<br>Take your time and think through each one.</p>
+    </div>
+
+    <!-- ── Slide 1: Chapter 7 Intro ── -->
+    <section class="slide chapter-intro" data-type="chapter">
+      <div class="chapter-bg-num">7</div>
+      <span class="chapter-intro-label">Chapter 7</span>
+      <h2 class="chapter-intro-title">Motion</h2>
+      <p class="chapter-intro-desc">Speed, Velocity, Acceleration &amp; Graphs</p>
+    </section>
+
+    <!-- ── Slide 2: Q1 — The Metro Train ── -->
+    <article class="slide question" data-type="question" data-q="1" data-ch="Motion">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 7 &middot; Motion</span>
+          <span class="q-num">Question 1 of 15</span>
+        </div>
+        <h2 class="q-title">The Metro Train</h2>
+        <div class="q-image">
+          <img src="metro_graph.png" alt="Velocity-time graph: velocity rises from 0 to 20 m/s over the first 10 seconds, stays at 20 m/s from 10 to 40 seconds, then drops back to 0 over the last 10 seconds">
+        </div>
+        <div class="q-body">
+          <div class="part">
+            <span class="part-label">(a)</span>
+            <p>Describe in your own words what the train is doing in the first 10 seconds, between 10 and 40 seconds, and in the last 10 seconds of this journey.</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(b)</span>
+            <p>Without using any complex equations, how could you use this graph to find the total distance the train travelled between the two stations? (You don't need to calculate it &mdash; just explain the method.)</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 3: Q2 — The Drone Delivery ── -->
+    <article class="slide question" data-type="question" data-q="2" data-ch="Motion">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 7 &middot; Motion</span>
+          <span class="q-num">Question 2 of 15</span>
+        </div>
+        <h2 class="q-title">The Drone Delivery</h2>
+        <div class="q-body">
+          <p class="scenario">A delivery drone takes off from its base. It flies exactly 400 m North to drop off a package at a house. After dropping the package, it flies 300 m South along the exact same path to take a photo of a landmark, and hovers there.</p>
+          <div class="part">
+            <span class="part-label">(a)</span>
+            <p>What is the total distance the drone has travelled?</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(b)</span>
+            <p>What is the drone's final displacement from its base?</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(c)</span>
+            <p>If the drone's battery dies and it falls straight down from the hover point, is its motion on the way down uniform or non-uniform? Briefly explain why.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 4: Q3 — The Highway Brake Test ── -->
+    <article class="slide question" data-type="question" data-q="3" data-ch="Motion">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 7 &middot; Motion</span>
+          <span class="q-num">Question 3 of 15</span>
+        </div>
+        <h2 class="q-title">The Highway Brake Test</h2>
+        <div class="q-body">
+          <p class="scenario">A car is cruising on a highway at a speed of 72 km/h. Suddenly, the driver spots a fallen tree on the road exactly 50 meters ahead and slams on the brakes. The brakes provide a uniform retardation (negative acceleration) of 5 m/s<sup>2</sup>.</p>
+          <div class="part">
+            <span class="part-label">(a)</span>
+            <p>Will the car stop before hitting the tree? Show your working. <span class="hint">(Hint: Watch out for your units!)</span></p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 5: Chapter 8 Intro ── -->
+    <section class="slide chapter-intro" data-type="chapter">
+      <div class="chapter-bg-num">8</div>
+      <span class="chapter-intro-label">Chapter 8</span>
+      <h2 class="chapter-intro-title">Force and Laws of Motion</h2>
+      <p class="chapter-intro-desc">Newton's Three Laws &amp; Friction</p>
+    </section>
+
+    <!-- ── Slide 6: Q4 — The Skateboard Throw ── -->
+    <article class="slide question" data-type="question" data-q="4" data-ch="Force and Laws of Motion">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 8 &middot; Force &amp; Laws of Motion</span>
+          <span class="q-num">Question 4 of 15</span>
+        </div>
+        <h2 class="q-title">The Skateboard Throw</h2>
+        <div class="q-image">
+          <img src="skateboard.png" alt="A stick figure standing on a skateboard, preparing to throw a heavy sandbag forward">
+        </div>
+        <div class="q-body">
+          <p class="scenario">Imagine you are standing perfectly still on a skateboard holding a heavy sandbag. You suddenly throw the sandbag forward as hard as you can.</p>
+          <div class="part">
+            <span class="part-label">(a)</span>
+            <p>What will happen to you and the skateboard? Why?</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(b)</span>
+            <p>If your friend, who is much heavier than you, does the exact same experiment and throws the same sandbag with the exact same force, how would their movement compare to yours? Why?</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 7: Q5 — The Dropped Egg ── -->
+    <article class="slide question" data-type="question" data-q="5" data-ch="Force and Laws of Motion">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 8 &middot; Force &amp; Laws of Motion</span>
+          <span class="q-num">Question 5 of 15</span>
+        </div>
+        <h2 class="q-title">The Dropped Egg</h2>
+        <div class="q-body">
+          <p class="scenario">If you drop a raw egg onto a hard concrete floor, it breaks immediately. If you drop it from the exact same height onto a thick, soft foam cushion, it survives.</p>
+          <p class="single-question">Using the concepts of force, momentum, and time, explain why the egg survives on the cushion but breaks on the concrete.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 8: Q6 — Pushing the Heavy Box ── -->
+    <article class="slide question" data-type="question" data-q="6" data-ch="Force and Laws of Motion">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 8 &middot; Force &amp; Laws of Motion</span>
+          <span class="q-num">Question 6 of 15</span>
+        </div>
+        <h2 class="q-title">Pushing the Heavy Box</h2>
+        <div class="q-body">
+          <p class="scenario">You are trying to push a heavy wooden box across the floor.</p>
+          <div class="part">
+            <span class="part-label">(a)</span>
+            <p>You push with a small force, but the box doesn't move. What force is balancing your push?</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(b)</span>
+            <p>You push much harder, and the box starts sliding at a constant speed of 1 m/s. If you are pushing with a force of 150 N to keep it moving at this constant speed, what is the exact value of the frictional force acting on the box? How do you know?</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 9: Chapter 9 Intro ── -->
+    <section class="slide chapter-intro" data-type="chapter">
+      <div class="chapter-bg-num">9</div>
+      <span class="chapter-intro-label">Chapter 9</span>
+      <h2 class="chapter-intro-title">Gravitation</h2>
+      <p class="chapter-intro-desc">Gravity, Mass vs. Weight &amp; Buoyancy</p>
+    </section>
+
+    <!-- ── Slide 10: Q7 — The Alien Planet ── -->
+    <article class="slide question" data-type="question" data-q="7" data-ch="Gravitation">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 9 &middot; Gravitation</span>
+          <span class="q-num">Question 7 of 15</span>
+        </div>
+        <h2 class="q-title">The Alien Planet</h2>
+        <div class="q-body">
+          <p class="scenario">Astronauts land on a newly discovered planet, &ldquo;Planet X&rdquo;. They find that Planet X has the exact same radius as Earth, but it has twice the mass of Earth.</p>
+          <div class="part">
+            <span class="part-label">(a)</span>
+            <p>If an astronaut has a mass of 70 kg on Earth, what is their mass on Planet X?</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(b)</span>
+            <p>How would the weight of the astronaut on Planet X compare to their weight on Earth? Explain your reasoning using the formula for the gravitational force.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 11: Q8 — The Paper and the Coin ── -->
+    <article class="slide question" data-type="question" data-q="8" data-ch="Gravitation">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 9 &middot; Gravitation</span>
+          <span class="q-num">Question 8 of 15</span>
+        </div>
+        <h2 class="q-title">The Paper and the Coin</h2>
+        <div class="q-image">
+          <img src="paper_coin.png" alt="A flat sheet of paper and a heavy coin being held at the same height, about to be dropped">
+        </div>
+        <div class="q-body">
+          <div class="part">
+            <span class="part-label">(a)</span>
+            <p>If you drop a flat sheet of paper and a heavy coin from the same height at the same time in your classroom, the coin hits the ground first. Why does this happen?</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(b)</span>
+            <p>If you crumpled the paper into a very tight, small ball and repeated the experiment, what would you expect to happen, and why?</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 12: Q9 — The Iron Ship ── -->
+    <article class="slide question" data-type="question" data-q="9" data-ch="Gravitation">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 9 &middot; Gravitation</span>
+          <span class="q-num">Question 9 of 15</span>
+        </div>
+        <h2 class="q-title">The Iron Ship</h2>
+        <div class="q-body">
+          <p class="scenario">A small solid block of iron sinks immediately when dropped into water. However, a massive cargo ship made of thousands of tonnes of iron and steel can float easily.</p>
+          <p class="single-question">Using Archimedes' principle, explain how it is possible for the heavy iron ship to float.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 13: Chapter 10 Intro ── -->
+    <section class="slide chapter-intro" data-type="chapter">
+      <div class="chapter-bg-num">10</div>
+      <span class="chapter-intro-label">Chapter 10</span>
+      <h2 class="chapter-intro-title">Work and Energy</h2>
+      <p class="chapter-intro-desc">Work, Kinetic &amp; Potential Energy, Power</p>
+    </section>
+
+    <!-- ── Slide 14: Q10 — The Rollercoaster ── -->
+    <article class="slide question" data-type="question" data-q="10" data-ch="Work and Energy">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 10 &middot; Work &amp; Energy</span>
+          <span class="q-num">Question 10 of 15</span>
+        </div>
+        <h2 class="q-title">The Rollercoaster</h2>
+        <div class="q-image">
+          <img src="rollercoaster.png" alt="A rollercoaster track with Point A at the top of the highest hill, Point B at the bottom of a valley, and Point C at the top of a smaller hill">
+        </div>
+        <div class="q-body">
+          <p class="scenario">A rollercoaster car is paused at the very top of the highest hill (Point A). It then rolls down into a valley (Point B) and coasts up the next smaller hill (Point C). Assume there is no friction.</p>
+          <div class="part">
+            <span class="part-label">(a)</span>
+            <p>At which point (A, B, or C) does the car have the maximum Potential Energy?</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(b)</span>
+            <p>At which point does it have the maximum Kinetic Energy?</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(c)</span>
+            <p>Explain what is happening to the total mechanical energy of the car as it moves from A to B.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 15: Q11 — The Wall vs. The Cart ── -->
+    <article class="slide question" data-type="question" data-q="11" data-ch="Work and Energy">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 10 &middot; Work &amp; Energy</span>
+          <span class="q-num">Question 11 of 15</span>
+        </div>
+        <h2 class="q-title">The Wall vs. The Cart</h2>
+        <div class="q-body">
+          <div class="part">
+            <span class="part-label">(a)</span>
+            <p>You push against a solid brick wall with a force of 200 N for 5 minutes, but the wall does not move. You get very tired. How much work have you done on the wall according to science? Why?</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(b)</span>
+            <p>You then push a shopping cart with a force of 50 N and it moves 10 meters in the direction you pushed. Calculate the work you did on the cart.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 16: Q12 — The Water Motor ── -->
+    <article class="slide question" data-type="question" data-q="12" data-ch="Work and Energy">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 10 &middot; Work &amp; Energy</span>
+          <span class="q-num">Question 12 of 15</span>
+        </div>
+        <h2 class="q-title">The Water Motor</h2>
+        <div class="q-body">
+          <p class="scenario">An electric motor is used to lift 100 kg of water to a rooftop tank that is 10 meters high. It takes the motor 20 seconds to do this. (Take <em>g</em> = 10 m/s<sup>2</sup>.)</p>
+          <div class="part">
+            <span class="part-label">(a)</span>
+            <p>Calculate the work done by the motor to lift the water.</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(b)</span>
+            <p>Calculate the power of the motor.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 17: Chapter 11 Intro ── -->
+    <section class="slide chapter-intro" data-type="chapter">
+      <div class="chapter-bg-num">11</div>
+      <span class="chapter-intro-label">Chapter 11</span>
+      <h2 class="chapter-intro-title">Sound</h2>
+      <p class="chapter-intro-desc">Waves, Echo &amp; Frequency</p>
+    </section>
+
+    <!-- ── Slide 18: Q13 — The Tuning Fork ── -->
+    <article class="slide question" data-type="question" data-q="13" data-ch="Sound">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 11 &middot; Sound</span>
+          <span class="q-num">Question 13 of 15</span>
+        </div>
+        <h2 class="q-title">The Tuning Fork</h2>
+        <div class="q-image">
+          <img src="tuning_fork.png" alt="A vibrating tuning fork dipped into a glass of water, causing water to splash outward">
+        </div>
+        <div class="q-body">
+          <p class="scenario">When the prongs of a vibrating tuning fork are dipped slightly into a glass of water, the water splashes out.</p>
+          <div class="part">
+            <span class="part-label">(a)</span>
+            <p>What does this tell you about the nature of sound production?</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(b)</span>
+            <p>Does sound travel as a transverse wave or a longitudinal wave in air? What does that mean for the air particles?</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 19: Q14 — The Canyon Echo ── -->
+    <article class="slide question" data-type="question" data-q="14" data-ch="Sound">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 11 &middot; Sound</span>
+          <span class="q-num">Question 14 of 15</span>
+        </div>
+        <h2 class="q-title">The Canyon Echo</h2>
+        <div class="q-body">
+          <p class="scenario">A hiker stands in a large canyon and shouts. They hear the echo of their shout exactly 4 seconds later. If the speed of sound in the air that day is 340 m/s:</p>
+          <p class="single-question">How far away is the canyon wall that reflected the sound? Show your working.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 20: Q15 — The Bat's Navigation ── -->
+    <article class="slide question" data-type="question" data-q="15" data-ch="Sound">
+      <div class="q-content">
+        <div class="q-header">
+          <span class="q-chapter">Chapter 11 &middot; Sound</span>
+          <span class="q-num">Question 15 of 15</span>
+        </div>
+        <h2 class="q-title">The Bat's Navigation</h2>
+        <div class="q-body">
+          <p class="scenario">Bats navigate in the dark by emitting high-pitched sounds and listening to the echoes. These sounds are typically around 50,000 Hz.</p>
+          <div class="part">
+            <span class="part-label">(a)</span>
+            <p>Why can humans not hear the sounds these bats are emitting? What do we call sounds in this frequency range?</p>
+          </div>
+          <div class="part">
+            <span class="part-label">(b)</span>
+            <p>If a bat is trying to locate a flying insect, how does the reflection of the sound help the bat know where the insect is?</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Slide 21: End Screen ── -->
+    <div class="slide end-screen" data-type="end">
+      <div class="end-badge">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+      <h2 class="end-title">All 15 Questions Complete</h2>
+      <p class="end-subtitle">Great work going through all the questions. Time to discuss your thinking with your tutor!</p>
+      <div class="end-grid">
+        <div class="end-grid-group">
+          <span class="end-grid-label">Motion</span>
+          <div class="end-grid-dots">
+            <button class="end-grid-q" data-target="2" aria-label="Go to Question 1">1</button>
+            <button class="end-grid-q" data-target="3" aria-label="Go to Question 2">2</button>
+            <button class="end-grid-q" data-target="4" aria-label="Go to Question 3">3</button>
+          </div>
+        </div>
+        <div class="end-grid-group">
+          <span class="end-grid-label">Force</span>
+          <div class="end-grid-dots">
+            <button class="end-grid-q" data-target="6" aria-label="Go to Question 4">4</button>
+            <button class="end-grid-q" data-target="7" aria-label="Go to Question 5">5</button>
+            <button class="end-grid-q" data-target="8" aria-label="Go to Question 6">6</button>
+          </div>
+        </div>
+        <div class="end-grid-group">
+          <span class="end-grid-label">Gravity</span>
+          <div class="end-grid-dots">
+            <button class="end-grid-q" data-target="10" aria-label="Go to Question 7">7</button>
+            <button class="end-grid-q" data-target="11" aria-label="Go to Question 8">8</button>
+            <button class="end-grid-q" data-target="12" aria-label="Go to Question 9">9</button>
+          </div>
+        </div>
+        <div class="end-grid-group">
+          <span class="end-grid-label">Energy</span>
+          <div class="end-grid-dots">
+            <button class="end-grid-q" data-target="14" aria-label="Go to Question 10">10</button>
+            <button class="end-grid-q" data-target="15" aria-label="Go to Question 11">11</button>
+            <button class="end-grid-q" data-target="16" aria-label="Go to Question 12">12</button>
+          </div>
+        </div>
+        <div class="end-grid-group">
+          <span class="end-grid-label">Sound</span>
+          <div class="end-grid-dots">
+            <button class="end-grid-q" data-target="18" aria-label="Go to Question 13">13</button>
+            <button class="end-grid-q" data-target="19" aria-label="Go to Question 14">14</button>
+            <button class="end-grid-q" data-target="20" aria-label="Go to Question 15">15</button>
+          </div>
+        </div>
+      </div>
+      <img src="nadi-logo.png" alt="Nadi Learning" class="end-logo">
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════ NAVIGATION ═══════════════════ -->
+  <nav class="nav" id="nav">
+    <button class="nav-btn secondary hidden" id="btnBack" aria-label="Previous">&#8592; Back</button>
+    <button class="nav-btn primary" id="btnNext" aria-label="Next">Begin &#8594;</button>
+  </nav>
+
+  <!-- ═══════════════════ SCRIPT ═══════════════════ -->
+  <script>
+    (function() {
+      const slides = document.querySelectorAll('.slide');
+      const progressFill = document.getElementById('progressFill');
+      const progressBar = document.getElementById('progressBar');
+      const indicator = document.getElementById('indicator');
+      const btnBack = document.getElementById('btnBack');
+      const btnNext = document.getElementById('btnNext');
+      const nav = document.getElementById('nav');
+
+      let current = 0;
+      let transitioning = false;
+      const TRANSITION_MS = 500;
+      const TOTAL = slides.length;
+
+      /* ── Navigate to a specific slide ── */
+      function goTo(index) {
+        if (transitioning || index < 0 || index >= TOTAL || index === current) return;
+        transitioning = true;
+
+        const goingForward = index > current;
+
+        // Update slide classes
+        slides.forEach((s, i) => {
+          s.classList.remove('active', 'past');
+          if (i < index) s.classList.add('past');
+          else if (i === index) s.classList.add('active');
+        });
+
+        // Scroll the new slide to top
+        slides[index].scrollTop = 0;
+
+        current = index;
+        updateUI();
+
+        setTimeout(() => { transitioning = false; }, TRANSITION_MS);
+      }
+
+      function next() {
+        if (current < TOTAL - 1) goTo(current + 1);
+      }
+
+      function back() {
+        if (current > 0) goTo(current - 1);
+      }
+
+      /* ── Update all UI elements ── */
+      function updateUI() {
+        const slide = slides[current];
+        const type = slide.dataset.type;
+
+        // Progress bar
+        const pct = current === 0 ? 0 : (current / (TOTAL - 1)) * 100;
+        progressFill.style.width = pct + '%';
+        progressBar.setAttribute('aria-valuenow', Math.round(pct));
+
+        // Body classes
+        document.body.classList.toggle('welcome-active', type === 'welcome');
+        document.body.classList.toggle('on-dark', type === 'chapter');
+
+        // Indicator
+        if (type === 'question') {
+          indicator.classList.remove('hidden');
+          indicator.textContent = 'Question ' + slide.dataset.q + ' of 15';
+        } else {
+          indicator.classList.add('hidden');
+        }
+
+        // Navigation buttons
+        if (type === 'welcome') {
+          btnBack.classList.add('hidden');
+          btnNext.classList.remove('hidden');
+          btnNext.innerHTML = 'Begin &#8594;';
+          nav.classList.add('centered');
+        } else if (type === 'end') {
+          btnBack.classList.remove('hidden');
+          btnNext.classList.add('hidden');
+          nav.classList.add('centered');
+        } else if (type === 'chapter') {
+          btnBack.classList.remove('hidden');
+          btnNext.classList.remove('hidden');
+          btnNext.innerHTML = 'Continue &#8594;';
+          nav.classList.remove('centered');
+        } else {
+          btnBack.classList.remove('hidden');
+          btnNext.classList.remove('hidden');
+          btnNext.innerHTML = 'Next &#8594;';
+          nav.classList.remove('centered');
+
+          // Last question: change to "Finish"
+          if (slide.dataset.q === '15') {
+            btnNext.innerHTML = 'Finish &#10003;';
+          }
+        }
+      }
+
+      /* ── Event Listeners ── */
+      btnNext.addEventListener('click', next);
+      btnBack.addEventListener('click', back);
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowRight' || e.key === 'Enter') next();
+        else if (e.key === 'ArrowLeft') back();
+      });
+
+      // Touch/swipe support
+      let touchStartX = 0;
+      let touchStartY = 0;
+      document.addEventListener('touchstart', function(e) {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+      document.addEventListener('touchend', function(e) {
+        const dx = touchStartX - e.changedTouches[0].screenX;
+        const dy = touchStartY - e.changedTouches[0].screenY;
+        // Only trigger if horizontal swipe is dominant and long enough
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (dx > 0) next();
+          else back();
+        }
+      }, { passive: true });
+
+      // End screen grid: jump to any question
+      document.querySelectorAll('.end-grid-q').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          goTo(parseInt(this.dataset.target));
+        });
+      });
+
+      // Initial state
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
